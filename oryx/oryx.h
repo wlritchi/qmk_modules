@@ -88,6 +88,12 @@ void set_webhid_effect(void);
 
 void oryx_layer_event(void);
 
+// Pre-emption hook (see oryx.c): override oryx_command_user() in a keymap (or
+// oryx_command_kb() in keyboard code) to claim raw-HID reports before Oryx parses
+// them. Return true to fully handle the report. Mirrors VIA's via_command_kb().
+bool oryx_command_kb(uint8_t *data, uint8_t length);
+bool oryx_command_user(uint8_t *data, uint8_t length);
+
 #if defined(RGB_MATRIX_ENABLE) && !defined(KEYBOARD_ergodox_ez_glow)
 extern RGB webhid_leds[RGB_MATRIX_LED_COUNT];
 #endif

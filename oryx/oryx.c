@@ -107,7 +107,21 @@ void clear_webhid_effect(void) {
 #endif
 }
 
+// Pre-emption hook, mirroring VIA's via_command_kb(): consulted before Oryx parses a
+// raw-HID report. Return true to fully claim the report (Oryx skips its own parsing).
+// Lets a keyboard/keymap share Oryx's raw-HID interface (e.g. explicit host-OS signaling).
+__attribute__((weak)) bool oryx_command_user(uint8_t *data, uint8_t length) {
+    return false;
+}
+
+__attribute__((weak)) bool oryx_command_kb(uint8_t *data, uint8_t length) {
+    return oryx_command_user(data, length);
+}
+
 void raw_hid_receive(uint8_t *data, uint8_t length) {
+    if (oryx_command_kb(data, length)) {
+        return; // claimed by keyboard/keymap; do not let Oryx parse it
+    }
     uint8_t  command = data[0];
     uint8_t *param   = &data[1];
 
